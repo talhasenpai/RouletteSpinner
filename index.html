@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spin to Win - Roulette Prototype</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(to bottom right, #1a1a1a, #4c0519, #000000);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .bg-animation {
+            position: fixed;
+            inset: 0;
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-blob-1 {
+            position: absolute;
+            top: 5rem;
+            left: 5rem;
+            width: 24rem;
+            height: 24rem;
+            background: #f59e0b;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        .bg-blob-2 {
+            position: absolute;
+            bottom: 5rem;
+            right: 5rem;
+            width: 24rem;
+            height: 24rem;
+            background: #dc2626;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: pulse 3s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .landing-page {
+            max-width: 42rem;
+            width: 100%;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .title-container {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .main-title {
+            font-size: 4.5rem;
+            font-weight: bold;
+            background: linear-gradient(to right, #fbbf24, #fde047, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200% 200%;
+            animation: shimmer 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px rgba(251, 191, 36, 0.5));
+            margin-bottom: 1.5rem;
+            line-height: 1;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            color: #fde68a;
+            font-weight: 300;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+        }
+
+        .description {
+            color: #9ca3af;
+            font-size: 1.125rem;
+        }
+
+        .review-card {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .form-label {
+            display: block;
+            color: #fcd34d;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .review-textarea {
+            width: 100%;
+            padding: 1.25rem;
+            background: rgba(17, 24, 39, 0.5);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: 0.75rem;
+            color: white;
+            font-size: 1rem;
+            min-height: 8rem;
+            resize: none;
+            transition: all 0.3s;
+        }
+
+        .review-textarea:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+        }
+
+        .review-textarea::placeholder {
+            color: #6b7280;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(to right, #d97706, #f59e0b);
+            color: black;
+            font-weight: bold;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1.125rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 1.5rem;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(to right, #f59e0b, #fbbf24);
+            transform: scale(1.05);
+            box-shadow: 0 20px 25px -5px rgba(245, 158, 11, 0.5);
+        }
+
+        .lock-notice {
+            text-align: center;
+            margin-top: 2rem;
+            color: #6b7280;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .roulette-page {
+            max-width: 64rem;
+            width: 100%;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .roulette-title {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(to right, #fbbf24, #fde047);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .roulette-subtitle {
+            text-align: center;
+            color: #fde68a;
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .wheel-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+        }
+
+        .wheel-glow {
+            position: absolute;
+            inset: -2rem;
+            border-radius: 50%;
+            background: linear-gradient(to bottom right, #f59e0b, #fbbf24, #d97706);
+            opacity: 0.2;
+            filter: blur(40px);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .wheel {
+            position: relative;
+            width: 20rem;
+            height: 20rem;
+            border-radius: 50%;
+            border: 8px solid #f59e0b;
+            background: linear-gradient(to bottom right, #7f1d1d, #991b1b, #000000);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            transition: transform 3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .wheel.spinning {
+            transform: rotate(1440deg);
+        }
+
+        .wheel-segments {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        .wheel-segment {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            clip-path: polygon(50% 50%, 50% 0%, 100% 0%);
+        }
+
+        .wheel-segment:nth-child(odd) {
+            background: #b91c1c;
+        }
+
+        .wheel-segment:nth-child(even) {
+            background: #000000;
+        }
+
+        .wheel-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel-center-circle {
+            width: 8rem;
+            height: 8rem;
+            border-radius: 50%;
+            background: linear-gradient(to bottom right, #fbbf24, #d97706);
+            border: 4px solid #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .wheel-question {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #000000;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 1rem solid transparent;
+            border-right: 1rem solid transparent;
+            border-top: 1.5rem solid #fbbf24;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+        }
+
+        .spin-btn {
+            margin-top: 3rem;
+            background: linear-gradient(to right, #d97706, #f59e0b);
+            color: black;
+            font-weight: bold;
+            padding: 1.25rem 3rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .spin-btn:hover:not(:disabled) {
+            background: linear-gradient(to right, #f59e0b, #fbbf24);
+            transform: scale(1.1);
+            box-shadow: 0 20px 25px -5px rgba(245, 158, 11, 0.5);
+        }
+
+        .spin-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-container {
+            text-align: center;
+            animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .result-card {
+            display: inline-block;
+            padding: 3rem 4rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: scale(1.1);
+        }
+
+        .result-card.win {
+            background: linear-gradient(to bottom right, #059669, #10b981);
+        }
+
+        .result-card.lose {
+            background: linear-gradient(to bottom right, #dc2626, #b91c1c);
+        }
+
+        .result-emoji {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .result-text {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-subtext {
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .result-actions {
+            margin-top: 2.5rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .action-btn {
+            background: linear-gradient(to right, #d97706, #f59e0b);
+            color: black;
+            font-weight: bold;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .action-btn.secondary {
+            background: #374151;
+            color: white;
+        }
+
+        .action-btn.secondary:hover {
+            background: #4b5563;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shimmer {
+            0%, 100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .main-title {
+                font-size: 3rem;
+            }
+            .wheel {
+                width: 16rem;
+                height: 16rem;
+            }
+            .result-text {
+                font-size: 3rem;
+            }
+            .result-emoji {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="bg-blob-1"></div>
+        <div class="bg-blob-2"></div>
+    </div>
+
+    <div class="container">
+        <div id="landingPage" class="landing-page">
+            <div class="title-container">
+                <h1 class="main-title">SPIN TO WIN</h1>
+                <p class="subtitle">Your Fortune Awaits</p>
+                <p class="description">Share your thoughts to unlock the roulette wheel</p>
+            </div>
+
+            <div class="review-card">
+                <form id="reviewForm">
+                    <label class="form-label">Leave Your Review</label>
+                    <textarea 
+                        id="reviewText" 
+                        class="review-textarea" 
+                        placeholder="Tell us what you think..."
+                        required
+                    ></textarea>
+                    <button type="submit" class="submit-btn">
+                        Submit & Unlock Roulette
+                    </button>
+                </form>
+            </div>
+
+            <div class="lock-notice">
+                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+                </svg>
+                Your review unlocks access to play
+            </div>
+        </div>
+
+        <div id="roulettePage" class="roulette-page hidden">
+            <h2 class="roulette-title">WHEEL OF FORTUNE</h2>
+            <p id="rouletteSubtitle" class="roulette-subtitle">Test your luck!</p>
+
+            <div class="wheel-container">
+                <div class="wheel-wrapper">
+                    <div class="wheel-glow"></div>
+                    <div id="wheel" class="wheel">
+                        <div class="wheel-segments"></div>
+                        <div class="wheel-center">
+                            <div class="wheel-center-circle">
+                                <div class="wheel-question">?</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="wheel-pointer"></div>
+                </div>
+
+                <button id="spinBtn" class="spin-btn">SPIN NOW</button>
+            </div>
+
+            <div id="resultDisplay" class="result-container hidden">
+                <div id="resultCard" class="result-card">
+                    <div id="resultEmoji" class="result-emoji"></div>
+                    <div id="resultText" class="result-text"></div>
+                    <div id="resultSubtext" class="result-subtext"></div>
+                </div>
+
+                <div class="result-actions">
+                    <button id="spinAgainBtn" class="action-btn">Spin Again</button>
+                    <button id="newReviewBtn" class="action-btn secondary">New Review</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let reviewSubmitted = false;
+        let isSpinning = false;
+
+        const landingPage = document.getElementById('landingPage');
+        const roulettePage = document.getElementById('roulettePage');
+        const reviewForm = document.getElementById('reviewForm');
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultDisplay = document.getElementById('resultDisplay');
+        const resultCard = document.getElementById('resultCard');
+        const resultEmoji = document.getElementById('resultEmoji');
+        const resultText = document.getElementById('resultText');
+        const resultSubtext = document.getElementById('resultSubtext');
+        const spinAgainBtn = document.getElementById('spinAgainBtn');
+        const newReviewBtn = document.getElementById('newReviewBtn');
+        const rouletteSubtitle = document.getElementById('rouletteSubtitle');
+
+        const wheelSegments = document.querySelector('.wheel-segments');
+        for (let i = 0; i < 12; i++) {
+            const segment = document.createElement('div');
+            segment.className = 'wheel-segment';
+            segment.style.transform = `rotate(${i * 30}deg)`;
+            wheelSegments.appendChild(segment);
+        }
+
+        reviewForm.addEventListener('submit', handleSubmitReview);
+        spinBtn.addEventListener('click', spinRoulette);
+        spinAgainBtn.addEventListener('click', spinRoulette);
+        newReviewBtn.addEventListener('click', resetGame);
+
+        function handleSubmitReview(e) {
+            e.preventDefault();
+            const reviewText = document.getElementById('reviewText').value.trim();
+            
+            if (reviewText) {
+                reviewSubmitted = true;
+                landingPage.classList.add('hidden');
+                roulettePage.classList.remove('hidden');
+            }
+        }
+
+        function spinRoulette() {
+            if (isSpinning) return;
+
+            isSpinning = true;
+            resultDisplay.classList.add('hidden');
+            spinBtn.disabled = true;
+            spinBtn.textContent = 'SPINNING...';
+            rouletteSubtitle.textContent = '';
+
+            wheel.classList.add('spinning');
+
+            setTimeout(() => {
+                const outcome = Math.random() > 0.5 ? 'WIN' : 'LOSE';
+                displayResult(outcome);
+                
+                wheel.classList.remove('spinning');
+                
+                isSpinning = false;
+                spinBtn.disabled = false;
+                spinBtn.textContent = 'SPIN NOW';
+            }, 3000);
+        }
+
+        function displayResult(outcome) {
+            setTimeout(() => {
+                if (outcome === 'WIN') {
+                    resultCard.classList.remove('lose');
+                    resultCard.classList.add('win');
+                    resultEmoji.textContent = '🎉';
+                    resultText.textContent = 'YOU WIN!';
+                    resultSubtext.textContent = 'Congratulations!';
+                } else {
+                    resultCard.classList.remove('win');
+                    resultCard.classList.add('lose');
+                    resultEmoji.textContent = '💔';
+                    resultText.textContent = 'YOU LOSE!';
+                    resultSubtext.textContent = 'Better luck next time';
+                }
+
+                resultDisplay.classList.remove('hidden');
+                spinBtn.classList.add('hidden');
+            }, 500);
+        }
+
+        function resetGame() {
+            reviewSubmitted = false;
+            document.getElementById('reviewText').value = '';
+            landingPage.classList.remove('hidden');
+            roulettePage.classList.add('hidden');
+            resultDisplay.classList.add('hidden');
+            spinBtn.classList.remove('hidden');
+            rouletteSubtitle.textContent = 'Test your luck!';
+        }
+    </script>
+</body>
+</html>
